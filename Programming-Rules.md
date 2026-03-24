@@ -1,16 +1,6 @@
 ## Overview
 This wiki defines the programming standards and architecture rules for the project.
 
-## Sections
-
-- [Architecture](Architecture)
-- [Controllers](Controllers)
-- [Models](Models)
-- [Views](Views)
-- [Database](Database)
-- [Validation & Security](Security)
-- [Project Standards](Standards)
-
 # Architecture
 
 ## Overview
@@ -23,17 +13,7 @@ This project follows a simplified MVC structure:
 
 ## Rules
 
-### R01 — Single Responsibility (Controllers)
-
-Controllers must:
-- Receive input
-- Validate input
-- Return response
-
-They must NOT:
-- contain business logic
-
-### R02: $viewData Pattern
+### R01: $viewData Pattern
 
 All data must be sent using `$viewData`.
 
@@ -53,7 +33,7 @@ return view('plants.index')->with('viewData', $viewData);
     'plants' => Plant::all(),
 ]);
 ```
-### R03: Named routes with consistent pattern
+### R02: Named routes with consistent pattern
 
 All routes must:
 - Be explicitly named
@@ -72,7 +52,7 @@ Route::get('/productos', ...)->name('plants.index');
 Route::get('/plants/{id}', ...)->name('ver.planta');
 ```
 
-### R04: Explicit HTTP and no logic in routes
+### R03: Explicit HTTP and no logic in routes
 - Routes should only invoke controller methods
 - Do not repeat HTTP in the URL when the route method already expresses it. 
 
@@ -89,7 +69,7 @@ Route::get('/plants', function () {
 });
 ```
 
-### R06: All controller methods must be typed
+### R04: All controller methods must be typed
 Every controller method must have:
 - Parameter types
 - Return types
@@ -102,3 +82,114 @@ public function show(int $id): View
 ```
 public function index()
 ```
+
+### R05: Controller responsibility
+- There should be one controller for each resource, not one controller handling all. 
+
+### R06: Blank lines and spacing 
+- Do not use excessive blank lines.
+- Maintain consistent spacing throughout the code. 
+- Let the code breathe by using blank space (not excessively).
+
+#### Correct 
+```
+public function index(): View
+{
+    $viewData = [];
+    $viewData['plants'] = Plant::all();
+
+    return view('plants.index')->with('viewData', $viewData);
+}
+```
+#### Incorrect
+```
+public function index(): View
+{
+
+
+    $viewData = [];
+
+
+    $viewData['plants'] = Plant::all();
+
+
+    return view('plants.index')->with('viewData', $viewData);
+}
+```
+
+### R08: Getters and setters
+- Attributes must not be accessed directly. 
+
+#### Correct
+```
+$name = $plant->getName();
+$plant->setPrice(25.50);
+```
+
+#### Incorrect
+```
+$name = $plant->name;
+$plant->price = 25.50;
+```
+
+### R09: Validation belongs in the model
+- There shouldn't be any validations done in the controller, only in the model. 
+
+#### Correct
+```
+// Plant.php
+public static function validate(Request $request): void
+{
+    $request->validate([
+        'name' => 'required|string|max:255',
+        'type' => 'required|string|max:255',
+        'price' => 'required|numeric|min:0',
+        'caution' => 'nullable|string|max:255',
+        'description' => 'nullable|string',
+        'image' => 'nullable|string',
+    ]);
+}
+```
+
+#### Incorrect
+```
+// PlantController.php
+public function store(Request $request): RedirectResponse
+{
+    Plant::validate($request);
+
+    $plant = new Plant();
+    $plant->setName($request->input('name'));
+    $plant->setType($request->input('type'));
+    $plant->setPrice((float) $request->input('price'));
+    $plant->setCaution($request->input('caution'));
+    $plant->setDescription($request->input('description'));
+    $plant->setImage($request->input('image'));
+    $plant->save();
+
+    return redirect()->route('plant.index');
+}
+```
+
+### R10: Use of blade
+- Use blade instead of raw PHP.
+
+#### Correct
+```
+<ul>
+    @foreach ($viewData['plants'] as $plant)
+        <li>{{ $plant->getName() }}</li>
+    @endforeach
+</ul>
+```
+#### Incorrect
+```
+<ul>
+<?php foreach($plants as $p): ?>
+    <li><?php echo $p->name; ?></li>
+<?php endforeach; ?>
+</ul>
+```
+
+
+
