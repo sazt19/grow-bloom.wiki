@@ -190,6 +190,80 @@ public function store(Request $request): RedirectResponse
 <?php endforeach; ?>
 </ul>
 ```
+### R11: Blade layout inheritance is mandatory
+
+#### Correct 
+```
+@extends('layouts.app')
+
+@section('title', 'Plant List')
+
+@section('content')
+    <h1>Plant List</h1>
+@endsection
+```
+#### Incorrect
+```
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Plant List</title>
+</head>
+<body>
+    <h1>Plant List</h1>
+</body>
+</html>
+```
+
+### R12: Every table must include timestamps()
+
+#### Correct
+```
+Schema::create('plants', function (Blueprint $table) {
+    $table->id();
+    $table->string('name');
+    $table->string('type');
+    $table->decimal('price', 10, 2);
+    $table->string('caution')->nullable();
+    $table->text('description')->nullable();
+    $table->string('image')->nullable();
+    $table->timestamps();
+});
+```
+#### Incorrect
+```
+Schema::create('plants', function (Blueprint $table) {
+    $table->id();
+    $table->string('name');
+});
+```
+### R13: All forms must include @csrf
+
+#### Correct
+```
+<form method="POST" action="{{ route('plant.store') }}">
+    @csrf
+    <input type="text" name="name">
+    <button type="submit">Save</button>
+</form>
+```
+#### Incorrect
+```
+<form method="POST" action="{{ route('plant.store') }}">
+    <input type="text" name="name">
+</form>
+```
+### R14: Language
+This project is fully in English, including:
+- Route names
+- Controller names
+- Model names
+- Variables
+- Method names
+- User interface
+
+
+
 
 
 
