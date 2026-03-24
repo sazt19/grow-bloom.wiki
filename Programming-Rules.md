@@ -60,13 +60,13 @@ All routes must:
 - Use singular names
 - Use English throughout
 
-### Correct
+#### Correct
 ```
 Route::get('/plants', 'App\Http\Controllers\PlantController@index')
     ->name('plant.index');
 ```
 
-### Incorrect
+#### Incorrect
 ```Route::get('/plants', [PlantController::class, 'index']);
 Route::get('/productos', ...)->name('plants.index');
 Route::get('/plants/{id}', ...)->name('ver.planta');
@@ -76,12 +76,12 @@ Route::get('/plants/{id}', ...)->name('ver.planta');
 - Routes should only invoke controller methods
 - Do not repeat HTTP in the URL when the route method already expresses it. 
 
-### Correct
+#### Correct
 ```
 Route::get('/plants', 'App\Http\Controllers\PlantController@index')
     ->name('plant.index');
 ```
-### Incorrect
+#### Incorrect
 ```
 Route::get('/plants', function () {
     $plants = Plant::all();
@@ -94,11 +94,11 @@ Every controller method must have:
 - Parameter types
 - Return types
 
-### Correct
+#### Correct
 ```
 public function show(int $id): View
 ```
-### Incorrect
+#### Incorrect
 ```
 public function index()
 ```
